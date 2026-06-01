@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architrix AI | 3D Interior Design Generation Pipeline</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top header containing brand info and pipeline flowchart trace -->
+      <header>
+        <div class="brand">
+          <div class="logo-cube"></div>
+          <h1>Architrix AI <span>v2.0</span></h1>
+        </div>
+
+        <div class="workflow-pipeline">
+          <div class="pipeline-node" id="node-input">
+            <div class="node-dot"></div>
+            <span>User Input</span>
+          </div>
+          <div class="pipeline-arrow">&rarr;</div>
+          <div class="pipeline-node" id="node-nlp">
+            <div class="node-dot"></div>
+            <span>NLP Parse</span>
+          </div>
+          <div class="pipeline-arrow">&rarr;</div>
+          <div class="pipeline-node" id="node-asset">
+            <div class="node-dot"></div>
+            <span>Asset Match</span>
+          </div>
+          <div class="pipeline-arrow">&rarr;</div>
+          <div class="pipeline-node" id="node-scene">
+            <div class="node-dot"></div>
+            <span>Scene Assembly</span>
+          </div>
+          <div class="pipeline-arrow">&rarr;</div>
+          <div class="pipeline-node" id="node-edit">
+            <div class="node-dot"></div>
+            <span>User Edit</span>
+          </div>
+          <div class="pipeline-arrow">&rarr;</div>
+          <div class="pipeline-node" id="node-export">
+            <div class="node-dot"></div>
+            <span>Export & Save</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Three-Panel Viewport Section -->
+      <main>
+        <!-- LEFT PANEL: NLP and Generation Controller -->
+        <section class="panel sidebar-left">
+          <div class="panel-header">
+            <span>AI Layout Request</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="panel-header-icon"></div>
+              <button class="panel-close-btn" id="btn-close-left-panel">&times;</button>
+            </div>
+          </div>
+          
+          <div class="panel-body">
+            <!-- Glassmorphic Sidebar Navigation Tab Selector Bar -->
+            <div class="sidebar-tab-group" style="display: flex; background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 4px; border-radius: 12px; margin-bottom: 15px; gap: 4px;">
+              <button class="sidebar-tab-btn active" id="tab-btn-nlp" style="flex: 1; border: none; outline: none; background: var(--accent-purple); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; gap: 4px;">
+                📝 Prompt
+              </button>
+              <button class="sidebar-tab-btn" id="tab-btn-blueprint" style="flex: 1; border: none; outline: none; background: transparent; color: var(--text-muted); padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: 12px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; gap: 4px;">
+                📐 Scan
+              </button>
+              <button class="sidebar-tab-btn" id="tab-btn-library" style="flex: 1; border: none; outline: none; background: transparent; color: var(--text-muted); padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: 12px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; gap: 4px;">
+                📦 Library
+              </button>
+              <button class="sidebar-tab-btn" id="tab-btn-presets" style="flex: 1; border: none; outline: none; background: transparent; color: var(--text-muted); padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: 12px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; gap: 4px;">
+                💾 Presets
+              </button>
+            </div>
+
+            <!-- TAB 1: NATURAL LANGUAGE NLP GENERATOR -->
+            <div class="sidebar-tab-content active" id="tab-content-nlp">
+              <!-- 1. Text input area -->
+              <div class="form-group">
+                <label for="room-input">Room Description</label>
+                <textarea 
+                  id="room-input" 
+                  class="textarea-premium" 
+                  placeholder="Describe your room (e.g. 'Cozy bedroom with wooden flooring, warm lighting, bed and two side tables...')"
+                ></textarea>
+                
+                <!-- Quick Command Pills for single-click execution -->
+                <div class="quick-pills-container" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                  <button class="quick-pill-btn" data-cmd="Add a custom Wall Partition segment in the center of the room" style="background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.2); color: #c084fc; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🧱 Add Partition</button>
+                  <button class="quick-pill-btn" data-cmd="Apply a warm golden amber sunset lighting theme to the active room" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); color: #fdba74; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🌅 Sunset Amber</button>
+                  <button class="quick-pill-btn" data-cmd="Activate animated cyberpunk TV unit laser and fluorescent lighting screens" style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.2); color: #67e8f9; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🌌 Neon Synthwave</button>
+                  <button class="quick-pill-btn" data-cmd="Paint the active room walls with Carrera Marble procedural textures overlay" style="background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.2); color: #fda4af; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🎨 Paint Marble</button>
+                  <button class="quick-pill-btn" data-cmd="Paint the active room flooring with colorful Organic Terrazzo stone chips finish" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🌿 Paint Terrazzo</button>
+                  <button class="quick-pill-btn" data-cmd="Drape the sofa and chairs in a plush Royal Velvet pile material swatch" style="background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.2); color: #fbcfe8; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🛋️ Paint Velvet</button>
+                  <button class="quick-pill-btn" data-cmd="Set solar time slider to 22.0h night mode to activate lamp standby point lights" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px;">🌙 Night Mode</button>
+                </div>
+              </div>
+
+              <!-- 2. Presets block -->
+              <div class="form-group">
+                <label>Select Template Preset</label>
+                <div class="presets-grid" id="presets-container">
+                  <button class="preset-chip" data-preset="living-room">
+                    🛋️ Modern 2BHK Living Room
+                  </button>
+                  <button class="preset-chip" data-preset="bedroom">
+                    🛏️ Cozy Master Bedroom
+                  </button>
+                  <button class="preset-chip" data-preset="office">
+                    💻 Minimalist Work Office
+                  </button>
+                  <button class="preset-chip" data-preset="kitchen">
+                    🍳 Industrial Loft Kitchen
+                  </button>
+                  <button class="preset-chip" data-preset="bohemian">
+                    🌿 Bohemian Studio Flat
+                  </button>
+                  <button class="preset-chip" data-preset="mid-century">
+                    🪵 Mid-Century Office
+                  </button>
+                  <button class="preset-chip" data-preset="bathroom">
+                    🧼 Sleek Modern Bathroom
+                  </button>
+                  <button class="preset-chip" data-preset="dining-room">
+                    🍽️ Elegant Dining Room
+                  </button>
+                  <button class="preset-chip" data-preset="balcony">
+                    🌿 Scenic Balcony Oasis
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submit trigger -->
+              <button class="btn-generate" id="btn-submit-generation">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right:2px;">
+                  <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a.342.342 0 0 0 .325.234l2.03.007c.348.001.493.447.21.65L9.9 10.32c-.172.124-.244.347-.18.549l.772 2.378c.108.33-.277.61-.559.401l-1.688-1.254a.342.342 0 0 0-.41 0l-1.687 1.254c-.282.209-.667-.07-.56-.401l.772-2.378a.342.342 0 0 0-.18-.549L5.15 10.075c-.283-.203-.138-.65.21-.65l2.03-.007a.342.342 0 0 0 .325-.234L7.657 6.247z"/>
+                  <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 13.5 1H2.5zM2 2.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11z"/>
+                </svg>
+                Generate 3D Layout
+              </button>
+            </div>
+
+            <!-- TAB 2: AI BLUEPRINT PARSER SCANNER -->
+            <div class="sidebar-tab-content" id="tab-content-blueprint" style="display: none;">
+              <!-- Drag-and-drop upload slot -->
+              <div class="form-group">
+                <label>Upload Blueprint Layout</label>
+                <div class="blueprint-upload-zone" id="blueprint-dropzone">
+                  <div class="blueprint-upload-icon">📁</div>
+                  <span class="upload-title">Drop floor plan blueprint here</span>
+                  <span class="upload-subtitle">Supports JPG, PNG (Max 5MB)</span>
+                  <input type="file" id="blueprint-file-input" accept="image/png, image/jpeg" style="display: none;">
+                  <button class="btn-upload-trigger" id="btn-blueprint-browse">Browse Files</button>
+                </div>
+              </div>
+
+              <!-- Preset blueprints quick click -->
+              <div class="form-group">
+                <label>Or Scan Demo Blueprint Preset</label>
+                <div class="blueprint-presets-grid" id="blueprint-presets-container">
+                  <button class="blueprint-preset-chip" data-blueprint="loft">
+                    📐 1-Room Bohemian Loft
+                  </button>
+                  <button class="blueprint-preset-chip" data-blueprint="studio">
+                    📐 2-Room Modern Studio
+                  </button>
+                  <button class="blueprint-preset-chip" data-blueprint="penthouse">
+                    📐 3-Room Luxury Suite
+                  </button>
+                </div>
+              </div>
+
+              <!-- Canvas laser scanner display -->
+              <div class="form-group" id="blueprint-scanner-view" style="display: none; margin-top: 15px;">
+                <label>Computer Vision Laser Scanning</label>
+                <div class="scanner-canvas-wrapper">
+                  <canvas id="blueprint-scanner-canvas" width="310" height="230" style="cursor: crosshair;"></canvas>
+                  <div class="laser-scan-line"></div>
+                </div>
+
+                <!-- premium blueprint drawing controls toolbar -->
+                <div id="blueprint-editor-toolbar" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                  <div class="tool-selector-group" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <button class="editor-btn-chip active" id="btn-tool-select" data-mode="select" title="Navigate and view coordinates">🔍 Navigate</button>
+                    <button class="editor-btn-chip" id="btn-tool-wall" data-mode="wall" title="Draw custom partition wall boundaries">✏️ Wall Pen</button>
+                    <button class="editor-btn-chip" id="btn-tool-polygon" data-mode="polygon" title="Draw custom multi-angle wall layouts">🔷 Polygon Wall</button>
+                    <button class="editor-btn-chip" id="btn-tool-door" data-mode="door" title="Stamp customized swing doors">🚪 Door Stamp</button>
+                    <button class="editor-btn-chip" id="btn-tool-window" data-mode="window" title="Stamp window aperture slots">🪟 Window Stamp</button>
+                    <button class="editor-btn-chip" id="btn-tool-eraser" data-mode="eraser" title="Erase custom drawings with proximity click">🧹 Eraser</button>
+                  </div>
+                  
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <div class="orientation-control-group" style="display: flex; align-items: center; gap: 6px;">
+                      <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Rotate Stamp:</span>
+                      <div class="segmented-control" style="display: flex; background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: 6px; padding: 2px; gap: 2px;">
+                        <button class="segment-btn active" data-angle="0">0°</button>
+                        <button class="segment-btn" data-angle="90">90°</button>
+                        <button class="segment-btn" data-angle="180">180°</button>
+                        <button class="segment-btn" data-angle="270">270°</button>
+                      </div>
+                    </div>
+                    <button class="btn-clear-draft" id="btn-blueprint-clear-draft" title="Clear all custom edits" style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); color: var(--accent-rose); border-radius: 6px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-weight: 600; transition: all 0.2s;">🗑️ Clear Draft</button>
+                  </div>
+                </div>
+
+                <!-- scan and generate scene button -->
+                <button class="btn-blueprint-generate" id="btn-scan-and-generate-scene" style="margin-top: 15px; width: 100%; box-sizing: border-box;">
+                  🚀 Scan & Generate 3D Layout
+                </button>
+              </div>
+
+              <!-- CV Diagnostic log terminal -->
+              <div class="form-group" id="blueprint-terminal-view" style="display: none;">
+                <label>AI CV Diagnostic Console</label>
+                <div class="cv-diagnostic-terminal" id="blueprint-cv-terminal">
+                  <div class="cv-log-row system">&gt; AI Computer Vision system offline. Waiting for input...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: ARCHITECTURAL COMPONENT LIBRARY -->
+            <div class="sidebar-tab-content" id="tab-content-library" style="display: none;">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label>Manual Component Catalog</label>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+                  Click any element in the categories below to immediately spawn it in the center of the active room and customize it!
+                </div>
+              </div>
+
+              <!-- Collapsible category headers and component lists -->
+              <div class="library-categories-wrapper" style="display: flex; flex-direction: column; gap: 12px; height: 350px; overflow-y: auto; padding-right: 4px;">
+                <!-- Category: Seating -->
+                <div class="library-category">
+                  <div class="library-category-title" style="font-size: 11px; font-weight: 700; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">🛋️ Comfort & Seating</div>
+                  <div class="library-items-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="library-item-btn" data-item-name="Sofa">🛋️ Sofa</button>
+                    <button class="library-item-btn" data-item-name="Office Chair">💻 Office Chair</button>
+                    <button class="library-item-btn" data-item-name="Dining Chair">🪑 Dining Chair</button>
+                    <button class="library-item-btn" data-item-name="Bar Stool">🪵 Bar Stool</button>
+                  </div>
+                </div>
+
+                <!-- Category: Tables -->
+                <div class="library-category" style="margin-top: 6px;">
+                  <div class="library-category-title" style="font-size: 11px; font-weight: 700; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">🪵 Tables & Surfaces</div>
+                  <div class="library-items-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="library-item-btn" data-item-name="Dining Table">🍽️ Dining Table</button>
+                    <button class="library-item-btn" data-item-name="Coffee Table">☕ Coffee Table</button>
+                    <button class="library-item-btn" data-item-name="Desk">🖥️ Work Desk</button>
+                    <button class="library-item-btn" data-item-name="Side Table">🛏️ Side Table</button>
+                  </div>
+                </div>
+
+                <!-- Category: Storage -->
+                <div class="library-category" style="margin-top: 6px;">
+                  <div class="library-category-title" style="font-size: 11px; font-weight: 700; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">📦 Storage & Units</div>
+                  <div class="library-items-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="library-item-btn" data-item-name="Wardrobe">🧥 Wardrobe</button>
+                    <button class="library-item-btn" data-item-name="Bookcase">📚 Bookcase</button>
+                    <button class="library-item-btn" data-item-name="TV Unit">📺 TV Unit</button>
+                    <button class="library-item-btn" data-item-name="Shelf">🪜 Wall Shelf</button>
+                  </div>
+                </div>
+
+                <!-- Category: Lighting -->
+                <div class="library-category" style="margin-top: 6px;">
+                  <div class="library-category-title" style="font-size: 11px; font-weight: 700; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">💡 Lighting Fixtures</div>
+                  <div class="library-items-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="library-item-btn" data-item-name="Floor Lamp">🗼 Floor Lamp</button>
+                    <button class="library-item-btn" data-item-name="Table Lamp">💡 Table Lamp</button>
+                    <button class="library-item-btn" data-item-name="Ceiling Light">🔌 Ceiling Light</button>
+                  </div>
+                </div>
+
+                <!-- Category: Architectural/Decor -->
+                <div class="library-category" style="margin-top: 6px;">
+                  <div class="library-category-title" style="font-size: 11px; font-weight: 700; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">🌿 Decor & Build</div>
+                  <div class="library-items-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="library-item-btn" data-item-name="Plant">🌿 House Plant</button>
+                    <button class="library-item-btn" data-item-name="Wall Painting">🖼️ Wall Art</button>
+                    <button class="library-item-btn" data-item-name="Mirror">🪞 Vanity Mirror</button>
+                    <button class="library-item-btn" data-item-name="Appliance">🧼 Laundry Washer</button>
+                    <button class="library-item-btn" data-item-name="Curtains">🪟 Curtains</button>
+                    <button class="library-item-btn" data-item-name="Wall Partition">🧱 Wall Partition</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: VISUAL PRESETS & SAVED WORKSPACES -->
+            <div class="sidebar-tab-content" id="tab-content-presets" style="display: none;">
+              <!-- Save workspace layout widget -->
+              <div class="form-group">
+                <label>💾 Save Current Room Design</label>
+                <div class="workspace-card" style="margin-top: 5px;">
+                  <input 
+                    type="text" 
+                    id="presets-name-input" 
+                    class="input-premium" 
+                    placeholder="Enter design name..."
+                    style="width: 100%; box-sizing: border-box; margin-bottom: 8px;"
+                  >
+                  <button class="btn-workspace" id="presets-save-btn" style="width: 100%;">Save Layout to Profile</button>
+                </div>
+              </div>
+
+              <!-- List of visual pre-saved designs -->
+              <div class="form-group" style="margin-top: 15px;">
+                <label>📁 Your Saved Designs</label>
+                <div id="presets-saved-list" class="presets-visual-list" style="margin-top: 8px; display: flex; flex-direction: column; gap: 10px;">
+                  <!-- Dynamically populated visual cards -->
+                </div>
+              </div>
+
+              <!-- List of built-in templates presets -->
+              <div class="form-group" style="margin-top: 15px;">
+                <label>🏡 High-Fidelity Room Templates</label>
+                <div class="presets-visual-list" style="margin-top: 8px; display: flex; flex-direction: column; gap: 10px;">
+                  <div class="preset-visual-card" data-preset="living-room">
+                    <div class="preset-card-banner" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">🛋️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Modern BHK Living Room</div>
+                      <div class="preset-card-desc">Sofa, TV unit, coffee table & lights</div>
+                    </div>
+                  </div>
+                  <div class="preset-visual-card" data-preset="bedroom">
+                    <div class="preset-card-banner" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">🛏️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Cozy Master Bedroom</div>
+                      <div class="preset-card-desc">King bed, side tables & large wardrobe</div>
+                    </div>
+                  </div>
+                  <div class="preset-visual-card" data-preset="office">
+                    <div class="preset-card-banner" style="background: linear-gradient(135deg, #10b981, #3b82f6);">💻</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Minimalist Work Office</div>
+                      <div class="preset-card-desc">Sleek desk, chair & bookcase</div>
+                    </div>
+                  </div>
+                  <div class="preset-visual-card" data-preset="kitchen">
+                    <div class="preset-card-banner" style="background: linear-gradient(135deg, #f59e0b, #ec4899);">🍳</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Industrial Loft Kitchen</div>
+                      <div class="preset-card-desc">Dining table, chairs & appliances</div>
+                    </div>
+                  </div>
+                  <div class="preset-visual-card" data-preset="bohemian">
+                    <div class="preset-card-banner" style="background: linear-gradient(135deg, #14b8a6, #f59e0b);">🌿</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Bohemian Studio Flat</div>
+                      <div class="preset-card-desc">Terrazzo chips & comfortable seating</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2b. Wall Paint Customizer (Option 2) -->
+            <div class="form-group" id="wall-paint-picker-group" style="display: none; margin-top: 6px;">
+              <label>Room Wall Paint Accent</label>
+              <div class="color-picker-container" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); padding: 8px 12px; border-radius: 8px;">
+                <input type="color" id="wall-color-picker" value="#fafafa" style="border: none; background: transparent; cursor: pointer; width: 32px; height: 32px; padding: 0;">
+                <span id="wall-color-hex" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: var(--accent-purple);">#FAFAFA</span>
+              </div>
+            </div>
+
+            <!-- 2c. Save/Load Workspace Manager (Phase 3) -->
+            <div class="form-group" style="margin-top: 8px;">
+              <label>Layout Workspace Dashboard</label>
+              <div class="workspace-card" id="workspace-card">
+                <input 
+                  type="text" 
+                  id="workspace-name-input" 
+                  class="input-premium" 
+                  placeholder="Enter custom layout name..."
+                  style="width: 100%; box-sizing: border-box; margin-bottom: 8px;"
+                >
+                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                  <select id="workspace-slot-select" class="select-premium" style="flex: 1; min-width: 0;"></select>
+                  <button class="btn-workspace-action delete" id="btn-workspace-delete" title="Delete selected layout">🗑️</button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-workspace" id="btn-workspace-save">Save Layout</button>
+                  <button class="btn-workspace load" id="btn-workspace-load">Load Layout</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. AI NLP Extraction logs -->
+            <div class="form-group" style="margin-top:4px;">
+              <label>NLP Parsed Constraints</label>
+              <div class="extraction-card" id="extraction-results">
+                <div class="empty-state" style="padding:15px 0;">No active layout processed.</div>
+              </div>
+            </div>
+
+            <!-- Validation/Semantic Warning Badge -->
+            <div id="validation-warning-box" style="display: none;"></div>
+          </div>
+        </section>
+
+        <!-- CENTER PANEL: THREE.JS INTERACTIVE VIEWPORT -->
+        <section class="center-viewport">
+          <!-- Glassmorphic Room Navigation & Tab Selector Bar -->
+          <div class="room-navigation-bar" id="room-navigation-bar">
+            <div class="room-tabs-container" id="room-tabs-container">
+              <!-- Dynamically populated room tabs -->
+            </div>
+            <button class="btn-add-room-trigger" id="btn-add-room-trigger">
+              ➕ Add Adjacent Room
+            </button>
+          </div>
+
+          <!-- Viewport Floating Controls Wrapper (Prevents overlaps on narrow screens) -->
+          <div class="viewport-controls-wrapper">
+            <!-- Viewport overlays -->
+            <div class="viewport-overlays">
+              <button class="viewport-btn" id="btn-view-ortho">
+                📐 Top Down
+              </button>
+              <button class="viewport-btn active" id="btn-view-persp">
+                🌐 Orbit View
+              </button>
+              <button class="viewport-btn" id="btn-toggle-walk">
+                🚶 Walkthrough
+              </button>
+              <button class="viewport-btn" id="btn-toggle-shadows">
+                ☀️ Shadows
+              </button>
+              <button class="viewport-btn" id="btn-clear-scene" style="color:var(--accent-rose);">
+                🗑️ Clear
+              </button>
+            </div>
+
+            <!-- Scenic Lighting Presets Panel -->
+            <div class="lighting-presets-container" id="lighting-presets-container">
+              <button class="lighting-btn active" data-preset="daylight">☀️ Studio Day</button>
+              <button class="lighting-btn" data-preset="sunset">🌅 Golden Sunset</button>
+              <button class="lighting-btn" data-preset="cyberpunk">🌌 Neon Cyberpunk</button>
+              <button class="lighting-btn" data-preset="cozy">🕯️ Cozy Candlelight</button>
+              <button class="lighting-btn" id="btn-toggle-solar-tray" style="border-left: 1px solid var(--border-glass); padding-left: 10px; margin-left: 4px; color: var(--accent-purple);">🌞 Custom Solar</button>
+            </div>
+
+            <!-- Collapsible Sun & Sky Lighting Tray -->
+            <div class="bespoke-sun-controls-card" id="sun-controls-card" style="display: none;">
+              <div class="sun-controls-header">
+                <span>🌞 Solar Orbit & Sky</span>
+                <span class="sun-time-display" id="sun-time-display">12:00 PM</span>
+              </div>
+              <div class="sun-controls-body">
+                <!-- 1. Time of Day Slider -->
+                <div class="solar-slider-row">
+                  <div class="solar-slider-labels">
+                    <span>Time of Day</span>
+                    <span id="label-sun-time">12:00 PM</span>
+                  </div>
+                  <input type="range" class="premium-range" id="solar-time-slider" min="0" max="24" step="0.25" value="12">
+                </div>
+
+                <!-- 2. Sun Elevation Slider -->
+                <div class="solar-slider-row">
+                  <div class="solar-slider-labels">
+                    <span>Sun Elevation (Altitude)</span>
+                    <span id="label-sun-elevation">45°</span>
+                  </div>
+                  <input type="range" class="premium-range" id="solar-elevation-slider" min="0" max="90" step="1" value="45">
+                </div>
+
+                <!-- 3. Sun Azimuth Slider -->
+                <div class="solar-slider-row">
+                  <div class="solar-slider-labels">
+                    <span>Sun Azimuth (Direction)</span>
+                    <span id="label-sun-azimuth">120°</span>
+                  </div>
+                  <input type="range" class="premium-range" id="solar-azimuth-slider" min="0" max="360" step="5" value="120">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive canvas -->
+          <div class="three-canvas-container" id="canvas-container"></div>
+
+          <!-- Floating WASD First-Person Walking HUD overlay -->
+          <div id="walking-hud" class="walking-hud-panel" style="display: none;">
+            <div class="hud-header">
+              <span class="hud-indicator-dot"></span>
+              <h4>Walking Mode Active</h4>
+            </div>
+            <div class="hud-body">
+              <div class="hud-control-row">
+                <span class="hud-key">W</span> <span class="hud-key">A</span> <span class="hud-key">S</span> <span class="hud-key">D</span>
+                <span class="hud-action">Move Around</span>
+              </div>
+              <div class="hud-control-row">
+                <span class="hud-key-drag">Mouse Drag</span>
+                <span class="hud-action">Look Around</span>
+              </div>
+              <div class="hud-control-row">
+                <span class="hud-key-esc">ESC</span>
+                <span class="hud-action">Exit Mode</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Action Buttons for mobile sidebars toggle -->
+          <button class="mobile-toggle-btn left-toggle" id="btn-toggle-left-panel">
+            📝 AI Drawer
+          </button>
+          <button class="mobile-toggle-btn right-toggle" id="btn-toggle-right-panel">
+            🔍 Inspector
+          </button>
+
+          <!-- Floating Collision overlap toast -->
+          <div class="collision-toast" id="collision-toast">
+            <div class="toast-dot"></div>
+            <span id="collision-toast-text">Collision overlaps detected! Spatial rules violated.</span>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: TRANSFORM PROPERTY EDITOR & LEDGER -->
+        <section class="panel sidebar-right">
+          <div class="panel-header">
+            <span>Inspector & Optimization</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="panel-header-icon" style="background-color: var(--accent-emerald);"></div>
+              <button class="panel-close-btn" id="btn-close-right-panel">&times;</button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <!-- 1. Selection Inspector -->
+            <div class="form-group">
+              <div class="editor-title">Object Transform Inspector</div>
+              <div id="inspector-container">
+                <div class="empty-state">
+                  <svg class="empty-state-svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                  </svg>
+                  <span>Select any furniture inside the 3D scene to edit fine transformations.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Detected layout issues & Auto-Fix solver -->
+            <div class="form-group" id="solver-container" style="display: none;">
+              <div class="editor-title">Spatial Validation Log</div>
+              <div class="solver-widget">
+                <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.4;" id="solver-summary">
+                  Detected overlap between sofa and TV unit.
+                </div>
+                <button class="btn-autofix" id="btn-solve-layout">
+                  ⚡ Auto-Fix Layout Overlaps
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Cost ledger -->
+            <div class="form-group">
+              <div class="editor-title">Estimated Quotation</div>
+              <div class="quotation-ledger" id="quotation-container">
+                <div class="empty-state" style="padding:15px 0;">No active elements list.</div>
+              </div>
+            </div>
+
+            <!-- 4. Export & Save actions -->
+            <div class="bottom-actions-grid">
+              <button class="btn-export" id="btn-export-gltf">
+                📥 Export GLTF
+              </button>
+              <button class="btn-export" id="btn-reset-layout" style="color:var(--text-secondary);">
+                🔄 Reset Layout
+              </button>
+              <button class="btn-export" id="btn-export-receipt" style="color:var(--accent-emerald);">
+                🧾 Export Receipt
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM CONSOLE: Debug & Pipeline Trace logs -->
+      <footer class="bottom-console">
+        <div class="console-header">
+          <span>PIPELINE EXECUTION LOGS</span>
+          <span id="engine-status">SYSTEM ONLINE: READY</span>
+        </div>
+        <div class="console-log" id="console-log">
+          <div class="log-entry">
+            <span class="log-time">12:00:00</span>
+            <span class="log-prefix system">[SYSTEM]</span>
+            <span class="log-msg">Architrix 3D Interior Design Engine initialized. System ready for input.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Premium Glassmorphic Modal Dialog for adding adjacent rooms -->
+    <div id="add-room-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Add Adjacent Room</h3>
+          <button class="modal-close-btn" id="btn-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-form-group">
+            <label for="modal-room-type">Room Type / Function</label>
+            <select id="modal-room-type" class="select-premium">
+              <option value="living-room">Living Room</option>
+              <option value="bedroom">Bedroom</option>
+              <option value="kitchen">Kitchen</option>
+              <option value="office">Office</option>
+              <option value="bathroom">Bathroom</option>
+              <option value="dining-room">Dining Room</option>
+              <option value="balcony">Balcony</option>
+            </select>
+          </div>
+          
+          <div class="modal-form-group">
+            <label for="modal-room-direction">Connection Direction</label>
+            <select id="modal-room-direction" class="select-premium">
+              <option value="east">East (Right Adjacent)</option>
+              <option value="west">West (Left Adjacent)</option>
+              <option value="north">North (Front Adjacent)</option>
+              <option value="south">South (Back Adjacent)</option>
+            </select>
+          </div>
+
+          <div class="modal-form-group">
+            <label>Room Dimensions (Width x Length)</label>
+            <div class="slider-row" style="margin-bottom: 8px;">
+              <div class="slider-labels">
+                <span>Width (X-axis)</span>
+                <span id="modal-val-width">5.00m</span>
+              </div>
+              <input type="range" class="premium-range" id="modal-room-width" min="3" max="8" step="0.5" value="5">
+            </div>
+            <div class="slider-row">
+              <div class="slider-labels">
+                <span>Length (Z-axis)</span>
+                <span id="modal-val-length">5.00m</span>
+              </div>
+              <input type="range" class="premium-range" id="modal-room-length" min="3" max="8" step="0.5" value="5">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-workspace" style="background:transparent; border:1px solid var(--border-glass);" id="btn-modal-cancel">Cancel</button>
+          <button class="btn-generate" style="padding: 8px 20px; font-size:12.5px;" id="btn-modal-add">Add Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Entry Module -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
